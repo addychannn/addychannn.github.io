@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design Team: Color Contrast Matrix</title>
+    
+    <!-- Google Fonts: DM Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght=0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+    
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Load Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"DM Sans"', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Subtle grid background pattern matching index.html */
+        .bg-grid-pattern {
+            background-image: radial-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .dark .bg-grid-pattern {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        }
+
+        /* Premium scrollbar styles */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 9999px;
+        }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .matrix-cell {
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .matrix-cell:hover {
+            transform: scale(1.03);
+            box-shadow: 0 12px 20px -8px rgba(0, 0, 0, 0.15);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="h-screen w-full bg-neutral-50 text-neutral-900 dark:bg-[#0a0a0a] dark:text-neutral-100 flex flex-col relative overflow-hidden transition-colors duration-300">
+
+    <!-- Subtle Background Grid -->
+    <div class="absolute inset-0 bg-grid-pattern pointer-events-none -z-10"></div>
+
+    <!-- Navigation -->
+    <nav class="flex-shrink-0 border-b border-neutral-200/60 dark:border-neutral-900 bg-white/70 dark:bg-[#0a0a0a]/70 backdrop-blur-md px-6 py-4 sticky top-0 z-50 transition-colors">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <a href="../index.html" class="flex items-center gap-2 text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors group text-sm font-medium">
+                    <i class="ph ph-arrow-left text-base group-hover:-translate-x-0.5 transition-transform"></i>
+                    <span>Back to Hub</span>
+                </a>
+                <span class="h-4 w-px bg-neutral-200 dark:bg-neutral-800"></span>
+                <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 bg-neutral-900 dark:bg-neutral-100 text-white dark:text-black rounded flex items-center justify-center">
+                        <i class="ph-bold ph-intersect text-xs"></i>
+                    </div>
+                    <span class="font-bold text-sm tracking-tight">Contrast Matrix</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <!-- Theme Toggle Button -->
+                <button onclick="toggleTheme()" class="w-8 h-8 rounded-lg border border-neutral-200 dark:border-neutral-800 flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-600 dark:text-neutral-400 transition-colors" title="Toggle Theme">
+                    <i id="theme-icon" class="ph-bold ph-moon text-base"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-6 py-6 md:py-8 flex flex-col gap-6 min-h-0 overflow-hidden">
+        
+        <!-- Tool Title -->
+        <div class="flex-shrink-0 max-w-3xl">
+            <h1 class="text-3xl font-bold tracking-tight mb-2 text-neutral-900 dark:text-white">
+                Contrast Matrix Generator
+            </h1>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed font-normal">
+                Establish and check your system palette specifications. Add individual branding values or bulk-paste styles directly to inspect instant WCAG ratio failures.
+            </p>
+        </div>
+
+        <!-- Interactive Workspace Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch flex-1 min-h-0 overflow-hidden">
+            
+            <!-- Left Panel: Color Controls (4 columns) -->
+            <div class="lg:col-span-4 bg-white dark:bg-[#121212]/40 p-6 rounded-2xl border border-neutral-200/80 dark:border-neutral-900/80 flex flex-col gap-5 h-full min-h-0 transition-colors overflow-hidden">
+                
+                <!-- Toggle Tabs -->
+                <div class="flex border-b border-neutral-100 dark:border-neutral-900 pb-2 gap-2 flex-shrink-0">
+                    <button id="tabSingle" class="flex-1 pb-2 text-[11px] font-bold uppercase tracking-wider border-b-2 border-neutral-900 dark:border-neutral-100 text-neutral-900 dark:text-neutral-100 transition-all focus:outline-none">
+                        Single Color
+                    </button>
+                    <button id="tabImport" class="flex-1 pb-2 text-[11px] font-bold uppercase tracking-wider border-b-2 border-transparent text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-all focus:outline-none flex items-center justify-center gap-1.5">
+                        <i class="ph ph-figma-logo"></i> Figma / Bulk
+                    </button>
+                </div>
+
+                <!-- Action Panel: Single Color Input -->
+                <div id="panelSingle" class="space-y-4 flex-shrink-0">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 mb-1.5">Color Name</label>
+                        <input type="text" id="colorName" placeholder="e.g. Brand Indigo" class="w-full px-3.5 py-2.5 bg-neutral-50 dark:bg-neutral-900/40 border border-neutral-200/70 dark:border-neutral-800/80 rounded-xl text-xs text-neutral-800 dark:text-neutral-200 placeholder-neutral-400 dark:placeholder-neutral-600 focus:ring-1 focus:ring-neutral-400 dark:focus:ring-neutral-700 focus:border-neutral-400 dark:focus:border-neutral-700 focus:outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 mb-1.5">Hex Value</label>
+                        <div class="flex items-center gap-3">
+                            <input type="color" id="colorPicker" value="#4F46E5" class="color-swatch-input">
+                            <input type="text" id="colorHex" value="#4F46E5" class="w-full px-3.5 py-2.5 bg-neutral-50 dark:bg-neutral-900/40 border border-neutral-200/70 dark:border-neutral-800/80 rounded-xl text-xs font-mono text-neutral-800 dark:text-neutral-200 focus:ring-1 focus:ring-neutral-400 dark:focus:ring-neutral-700 focus:border-neutral-400 dark:focus:border-neutral-700 focus:outline-none uppercase transition-all">
+                        </div>
+                    </div>
+                    <button id="addColorBtn" class="w-full py-2.5 bg-neutral-950 hover:bg-neutral-900 dark:bg-neutral-100 dark:hover:bg-neutral-200 text-white dark:text-black text-xs font-bold rounded-xl transition-colors flex justify-center items-center gap-2 shadow-sm">
+                        <i class="ph ph-plus text-base"></i> Add Color
+                    </button>
+                </div>
+
+                <!-- Action Panel: Bulk Importer -->
+                <div id="panelImport" class="hidden flex-col space-y-4 flex-shrink-0">
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">Paste Styles / Variables</label>
+                            <span class="text-[9px] text-neutral-500 bg-neutral-100 dark:bg-neutral-900 dark:text-neutral-400 px-1.5 py-0.5 rounded font-mono">Auto-detect</span>
+                        </div>
+                        <textarea id="bulkInput" rows="4" placeholder="e.g.&#10;--brand-indigo: #4F46E5;&#10;--neutral-dark: rgb(15, 23, 42);&#10;&quot;Success&quot;: &quot;#10B981&quot;&#10;#FFF000 Light Gold" class="w-full px-3.5 py-2.5 bg-neutral-50 dark:bg-neutral-900/40 border border-neutral-200/70 dark:border-neutral-800/80 rounded-xl text-xs font-mono text-neutral-800 dark:text-neutral-200 placeholder-neutral-400 dark:placeholder-neutral-600 focus:ring-1 focus:ring-neutral-400 dark:focus:ring-neutral-700 focus:border-neutral-400 dark:focus:border-neutral-700 focus:outline-none resize-none transition-all"></textarea>
+                    </div>
+                    <div class="flex items-center gap-2 py-0.5">
+                        <input type="checkbox" id="clearOnImport" class="rounded-md border-neutral-300 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-950 focus:ring-neutral-400 h-4 w-4 cursor-pointer">
+                        <label for="clearOnImport" class="text-xs text-neutral-500 dark:text-neutral-400 cursor-pointer select-none">Replace current palette</label>
+                    </div>
+                    <button id="importBtn" class="w-full py-2.5 bg-neutral-950 hover:bg-neutral-900 dark:bg-neutral-100 dark:hover:bg-neutral-200 text-white dark:text-black text-xs font-bold rounded-xl transition-colors flex justify-center items-center gap-2 shadow-sm">
+                        <i class="ph ph-lightning text-base"></i> Import Styles
+                    </button>
+                </div>
+
+                <hr class="border-neutral-150 dark:border-neutral-900 flex-shrink-0">
+
+                <!-- Active Palette Section -->
+                <div class="flex-1 flex flex-col min-h-0 overflow-hidden">
+                    <div class="flex justify-between items-center mb-3 flex-shrink-0">
+                        <h2 class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">Active Palette</h2>
+                        <span id="colorCount" class="bg-neutral-100 dark:bg-neutral-900 text-neutral-500 dark:text-neutral-400 text-[10px] px-2 py-0.5 rounded-full border border-neutral-200/50 dark:border-neutral-800 font-bold">0</span>
+                    </div>
+                    <!-- Scrollable Palette Items -->
+                    <div id="colorList" class="space-y-1.5 flex-1 overflow-y-auto pr-1 custom-scrollbar">
+                        <!-- Injected color item swatches -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Visual Compliance Table (8 columns) -->
+            <div class="lg:col-span-8 bg-white dark:bg-[#121212]/40 rounded-2xl border border-neutral-200/80 dark:border-neutral-900/80 overflow-hidden flex flex-col h-full min-h-0 transition-colors">
+                
+                <!-- Table Controls Header -->
+                <div class="p-6 border-b border-neutral-100 dark:border-neutral-900/80 flex flex-col sm:flex-row sm:justify-between items-start sm:items-center bg-white/50 dark:bg-transparent backdrop-blur-sm gap-4 flex-shrink-0">
+                    <h2 class="text-sm font-bold text-neutral-800 dark:text-neutral-200">Compliance Results</h2>
+                    <div class="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-wider">
+                        <div class="px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/30">Pass (AA)</div>
+                        <div class="px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-500/70 border border-amber-100 dark:border-amber-900/30">Large Text</div>
+                        <div class="px-2.5 py-1 rounded-md bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-900/30">Fail</div>
+                    </div>
+                </div>
+                
+                <!-- Scrollable Table Workspace -->
+                <div class="p-6 overflow-auto custom-scrollbar flex-1 bg-neutral-50/50 dark:bg-transparent min-h-0">
+                    <div id="matrixGrid" class="min-w-max">
+                        <!-- Matrix dynamic table structure will load here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="flex-shrink-0 py-4 border-t border-neutral-200/60 dark:border-neutral-900 bg-white/30 dark:bg-black/10 transition-colors">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-[11px] text-neutral-400 dark:text-neutral-500">
+            <p>Design Systems Engineering Portal.</p>
+            <p class="hidden sm:block">WCAG 2.1 Color Compliance Tool</p>
+        </div>
+    </footer>
+
+    <!-- Custom Minimal Toast Alert Wrapper (Aligned with main hub) -->
+    <div id="toast-wrapper" class="fixed bottom-6 right-6 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+    <script>
+        // Theme Controller (Matches Main Landing Hub Style)
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            document.getElementById('theme-icon').className = 'ph-bold ph-sun text-base';
+        } else {
+            document.documentElement.classList.remove('dark');
+            document.getElementById('theme-icon').className = 'ph-bold ph-moon text-base';
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.theme = isDark ? 'dark' : 'light';
+            document.getElementById('theme-icon').className = isDark ? 'ph-bold ph-sun text-base' : 'ph-bold ph-moon text-base';
+        }
+
+        // Custom Minimal Toast Notification
+        function showToast(message) {
+            const wrapper = document.getElementById('toast-wrapper');
+            const toast = document.createElement('div');
+            toast.className = "px-4 py-3 bg-neutral-900 dark:bg-neutral-800 text-white dark:text-neutral-100 text-xs font-semibold rounded-lg shadow-xl flex items-center gap-2.5 pointer-events-auto border border-neutral-800 dark:border-neutral-700 animate-fade-in transition-all duration-300 transform translate-y-0 opacity-100";
+            toast.innerHTML = `<i class="ph-bold ph-info text-sm text-neutral-400"></i> <span>${message}</span>`;
+            
+            wrapper.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // System Color State Setup
+        let colors = [
+            { id: '1', name: 'Dark Slate', hex: '#0F172A' },
+            { id: '2', name: 'Brand Indigo', hex: '#4F46E5' },
+            { id: '3', name: 'Light Gray', hex: '#F3F4F6' },
+            { id: '4', name: 'Pure White', hex: '#FFFFFF' },
+            { id: '5', name: 'Success Green', hex: '#10B981' }
+        ];
+
+        // DOM Element Mapping
+        const colorNameInput = document.getElementById('colorName');
+        const colorHexInput = document.getElementById('colorHex');
+        const colorPickerInput = document.getElementById('colorPicker');
+        const addColorBtn = document.getElementById('addColorBtn');
+        const colorList = document.getElementById('colorList');
+        const matrixGrid = document.getElementById('matrixGrid');
+        const colorCount = document.getElementById('colorCount');
+        
+        // Tab elements
+        const tabSingle = document.getElementById('tabSingle');
+        const tabImport = document.getElementById('tabImport');
+        const panelSingle = document.getElementById('panelSingle');
+        const panelImport = document.getElementById('panelImport');
+        
+        // Import elements
+        const bulkInput = document.getElementById('bulkInput');
+        const clearOnImport = document.getElementById('clearOnImport');
+        const importBtn = document.getElementById('importBtn');
+
+        // UI Navigation Panel Toggles
+        tabSingle.addEventListener('click', () => {
+            tabSingle.className = "flex-1 pb-2 text-[11px] font-bold uppercase tracking-wider border-b-2 border-neutral-900 dark:border-neutral-100 text-neutral-900 dark:text-neutral-100 transition-all focus:outline-none";
+            tabImport.className = "flex-1 pb-2 text-[11px] font-bold uppercase tracking-wider border-b-2 border-transparent text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-all focus:outline-none flex items-center justify-center gap-1.5";
+            panelSingle.classList.remove('hidden');
+            panelImport.classList.add('hidden');
+        });
+
+        tabImport.addEventListener('click', () => {
+            tabImport.className = "flex-1 pb-2 text-[11px] font-bold uppercase tracking-wider border-b-2 border-neutral-900 dark:border-neutral-100 text-neutral-900 dark:text-neutral-100 transition-all focus:outline-none flex items-center justify-center gap-1.5";
+            tabSingle.className = "flex-1 pb-2 text-[11px] font-bold uppercase tracking-wider border-b-2 border-transparent text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-all focus:outline-none";
+            panelSingle.classList.add('hidden');
+            panelImport.classList.remove('hidden');
+        });
+
+        // Sync visual color pickers
+        colorPickerInput.addEventListener('input', (e) => {
+            colorHexInput.value = e.target.value.toUpperCase();
+        });
+        
+        colorHexInput.addEventListener('input', (e) => {
+            let val = e.target.value;
+            if(!val.startsWith('#')) val = '#' + val;
+            if(isValidHex(val)) {
+                colorPickerInput.value = val;
+            }
+        });
+
+        // Add Single Color Handler
+        addColorBtn.addEventListener('click', () => {
+            const name = colorNameInput.value.trim() || `Color ${colors.length + 1}`;
+            let hex = colorHexInput.value.trim();
+            
+            if(!hex.startsWith('#')) hex = '#' + hex;
+            
+            if (isValidHex(hex)) {
+                colors.push({
+                    id: Date.now().toString(),
+                    name: name,
+                    hex: hex.toUpperCase()
+                });
+                
+                colorNameInput.value = '';
+                updateUI();
+                showToast(`Added ${name} successfully!`);
+            } else {
+                showToast("Please enter a valid Hex color code (e.g., #FF0000)");
+            }
+        });
+
+        // Parser logic for custom brand styles, CSS vars, design tokens, JSON, hex inputs
+        function parseBulkColors(text) {
+            const lines = text.split('\n');
+            const foundColors = [];
+            const hexRegex = /#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})\b/;
+            const rgbRegex = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)/i;
+
+            lines.forEach((line) => {
+                let hexMatch = hexRegex.exec(line);
+                let rgbMatch = rgbRegex.exec(line);
+                let detectedHex = null;
+
+                if (hexMatch) {
+                    detectedHex = hexMatch[0];
+                } else if (rgbMatch) {
+                    const r = parseInt(rgbMatch[1]);
+                    const g = parseInt(rgbMatch[2]);
+                    const b = parseInt(rgbMatch[3]);
+                    detectedHex = rgbToHex(r, g, b);
+                }
+
+                if (detectedHex) {
+                    if (detectedHex.length === 4) { 
+                        detectedHex = '#' + detectedHex[1] + detectedHex[1] + detectedHex[2] + detectedHex[2] + detectedHex[3] + detectedHex[3];
+                    }
+                    detectedHex = detectedHex.toUpperCase();
+
+                    let cleanLine = line
+                        .replace(hexRegex, '')
+                        .replace(rgbRegex, '')
+                        .replace(/[:"';={}\[\],()\-]/g, ' ')
+                        .replace(/\s+/g, ' ')
+                        .trim();
+
+                    cleanLine = cleanLine.replace(/^--/, '');
+                    let finalName = cleanLine || `Color ${detectedHex}`;
+                    
+                    foundColors.push({
+                        id: (Date.now() + Math.random()).toString(),
+                        name: finalName,
+                        hex: detectedHex
+                    });
+                }
+            });
+
+            return foundColors;
+        }
+
+        function rgbToHex(r, g, b) {
+            return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+        }
+
+        // Bulk Import Trigger
+        importBtn.addEventListener('click', () => {
+            const textContent = bulkInput.value.trim();
+            if (!textContent) {
+                showToast("The text field is empty! Please paste some values.");
+                return;
+            }
+
+            const parsed = parseBulkColors(textContent);
+
+            if (parsed.length === 0) {
+                showToast("Could not extract any valid colors. Check your formatting!");
+                return;
+            }
+
+            if (clearOnImport.checked) {
+                colors = parsed;
+            } else {
+                colors = [...colors, ...parsed];
+            }
+
+            bulkInput.value = '';
+            updateUI();
+            showToast(`Imported ${parsed.length} styles successfully!`);
+        });
+
+        function removeColor(id) {
+            colors = colors.filter(c => c.id !== id);
+            updateUI();
+        }
+
+        function updateColorName(id, newName) {
+            const cleanName = newName.trim();
+            if (cleanName) {
+                const color = colors.find(c => c.id === id);
+                if (color && color.name !== cleanName) {
+                    const oldName = color.name;
+                    color.name = cleanName;
+                    updateUI();
+                    showToast(`Renamed to "${cleanName}"`);
+                }
+            } else {
+                updateUI(); 
+            }
+        }
+
+        function isValidHex(hex) {
+            return /^#([0-9A-F]{3}){1,2}$/i.test(hex);
+        }
+
+        // Hex structure decoder
+        function hexToRgb(hex) {
+            let c;
+            if(/^#([A-Fa-f0-9]{3}){1,2}$/.test(hex)){
+                c= hex.substring(1).split('');
+                if(c.length== 3){
+                    c= [c[0], c[0], c[1], c[1], c[2], c[2]];
+                }
+                c= '0x'+c.join('');
+                return [(c>>16)&255, (c>>8)&255, c&255];
+            }
+            return [0,0,0];
+        }
+
+        // Luminance calculation engine
+        function getLuminance(r, g, b) {
+            let a = [r, g, b].map(function (v) {
+                v /= 255;
+                return v <= 0.03928
+                    ? v / 12.92
+                    : Math.pow( (v + 0.055) / 1.055, 2.4 );
+            });
+            return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;
+        }
+
+        // Contrast ratio solver
+        function getContrastRatio(hex1, hex2) {
+            const rgb1 = hexToRgb(hex1);
+            const rgb2 = hexToRgb(hex2);
+            const lum1 = getLuminance(rgb1[0], rgb1[1], rgb1[2]);
+            const lum2 = getLuminance(rgb2[0], rgb2[1], rgb2[2]);
+            const brightest = Math.max(lum1, lum2);
+            const darkest = Math.min(lum1, lum2);
+            return (brightest + 0.05) / (darkest + 0.05);
+        }
+
+        // WCAG Standard matching
+        function getAccessibilityRating(ratio) {
+            if (ratio >= 4.5) return { label: 'AA', badge: 'bg-emerald-50 dark:bg-emerald-950/25 text-emerald-700 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/40' };
+            if (ratio >= 3.0) return { label: 'LARGE', badge: 'bg-amber-50 dark:bg-amber-950/25 text-amber-700 dark:text-amber-400 border-amber-100 dark:border-amber-900/40' };
+            return { label: 'FAIL', badge: 'bg-rose-50 dark:bg-rose-950/25 text-rose-700 dark:text-rose-400 border-rose-100 dark:border-rose-900/40' };
+        }
+
+        function updateUI() {
+            renderColorList();
+            renderMatrix();
+            colorCount.innerText = colors.length;
+        }
+
+        function renderColorList() {
+            colorList.innerHTML = '';
+            colors.forEach(color => {
+                const el = document.createElement('div');
+                el.className = 'flex items-center justify-between p-2.5 hover:bg-neutral-100/60 dark:hover:bg-neutral-900/50 rounded-xl border border-transparent hover:border-neutral-200/50 dark:hover:border-neutral-800/80 group transition-all';
+                el.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        <div class="w-7 h-7 rounded-lg shadow-sm border border-neutral-200/50 dark:border-neutral-800/80 flex-shrink-0" style="background-color: ${color.hex}"></div>
+                        <div class="flex flex-col min-w-0 flex-1">
+                            <input type="text" value="${color.name}" 
+                                   class="text-xs font-bold text-neutral-800 dark:text-neutral-200 bg-transparent border-b border-transparent hover:border-neutral-200 dark:hover:border-neutral-700 focus:border-neutral-400 dark:focus:border-neutral-500 focus:outline-none truncate w-full transition-all cursor-pointer focus:cursor-text"
+                                   onchange="updateColorName('${color.id}', this.value)"
+                                   onkeydown="if(event.key === 'Enter') this.blur()"
+                                   title="Click to rename">
+                            <span class="text-[10px] text-neutral-400 dark:text-neutral-500 font-mono tracking-wider">${color.hex}</span>
+                        </div>
+                    </div>
+                    <button onclick="removeColor('${color.id}')" class="text-neutral-300 dark:text-neutral-700 hover:text-rose-500 dark:hover:text-rose-400 opacity-0 group-hover:opacity-100 transition-opacity p-1 flex-shrink-0">
+                        <i class="ph ph-trash text-base"></i>
+                    </button>
+                `;
+                colorList.appendChild(el);
+            });
+        }
+
+        function renderMatrix() {
+            if (colors.length < 2) {
+                matrixGrid.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-24 text-neutral-400 dark:text-neutral-600">
+                        <i class="ph ph-palette text-5xl mb-4"></i>
+                        <p class="text-xs font-medium uppercase tracking-wider">Add at least 2 colors to generate the compliance matrix</p>
+                    </div>`;
+                return;
+            }
+
+            let html = `<table class="w-full border-collapse">`;
+            
+            // Grid headers
+            html += `<thead><tr><th class="p-3 text-left font-bold text-neutral-400 dark:text-neutral-500 text-[10px] uppercase tracking-wider border-b border-r border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0c] sticky top-0 left-0 z-30">Text ↓ &nbsp; Bg →</th>`;
+            colors.forEach(bgCol => {
+                html += `
+                    <th class="p-3 border-b border-neutral-200 dark:border-neutral-800 min-w-[130px] bg-white dark:bg-[#0c0c0c] sticky top-0 z-10 transition-colors">
+                        <div class="flex flex-col items-center gap-1.5">
+                            <div class="w-7 h-7 rounded-full border border-neutral-200/50 dark:border-neutral-800 shadow-inner" style="background-color: ${bgCol.hex}"></div>
+                            <span class="text-[11px] font-bold text-neutral-700 dark:text-neutral-300 truncate w-full text-center" title="${bgCol.name}">${bgCol.name}</span>
+                        </div>
+                    </th>`;
+            });
+            html += `</tr></thead><tbody>`;
+
+            // Active compliance rows
+            colors.forEach(textCol => {
+                html += `<tr>`;
+                
+                // Sidebar row tags
+                html += `
+                    <th class="p-3 border-r border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0c0c0c] sticky left-0 z-20 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <div class="w-6 h-6 rounded-full border border-neutral-200/50 dark:border-neutral-800 shadow-inner" style="background-color: ${textCol.hex}"></div>
+                            <span class="text-[11px] font-bold text-neutral-700 dark:text-neutral-300 w-24 text-left truncate" title="${textCol.name}">${textCol.name}</span>
+                        </div>
+                    </th>`;
+
+                // Calculate matrix intersections
+                colors.forEach(bgCol => {
+                    if (textCol.id === bgCol.id) {
+                        html += `
+                            <td class="p-2.5 bg-neutral-100/40 dark:bg-neutral-900/30 border border-neutral-200/60 dark:border-neutral-900">
+                                <div class="flex justify-center items-center h-full min-h-[130px]">
+                                    <div class="w-8 h-px bg-neutral-200 dark:bg-neutral-800 transform -rotate-45"></div>
+                                </div>
+                            </td>`;
+                    } else {
+                        const ratio = getContrastRatio(textCol.hex, bgCol.hex);
+                        const rating = getAccessibilityRating(ratio);
+                        
+                        html += `
+                            <td class="p-2.5 border border-neutral-200/60 dark:border-neutral-900 bg-white dark:bg-[#0e0e0e]/30">
+                                <div class="matrix-cell rounded-2xl p-4 flex flex-col items-center justify-center gap-3 cursor-default border border-neutral-200/30 dark:border-neutral-800/30 h-full min-h-[130px]" style="background-color: ${bgCol.hex}; color: ${textCol.hex};">
+                                    <span class="text-3xl font-bold tracking-tight leading-none select-none">Aa</span>
+                                    <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-md border ${rating.badge} shadow-sm bg-white dark:bg-neutral-950 font-bold">
+                                        <span class="text-[9px] tracking-wider uppercase">${rating.label}</span>
+                                        <span class="text-[9px] opacity-80 px-1 border-l border-neutral-200 dark:border-neutral-800 font-mono">${ratio.toFixed(2)}</span>
+                                    </div>
+                                </div>
+                            </td>`;
+                    }
+                });
+                html += `</tr>`;
+            });
+
+            html += `</tbody></table>`;
+            matrixGrid.innerHTML = html;
+        }
+
+        // Initialize Workspace
+        updateUI();
+    </script>
+</body>
+</html>
