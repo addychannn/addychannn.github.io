@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="Shachi">
+  <title>Structura — Intelligent Design System Automation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Fira+Code:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      /* Dynamic Theme Variables (Matches ui.html Indigo/Purple theme by default) */
+      --hue: 238;
+      /* Matches #6366f1 */
+      --sat: 83%;
+      --lightness: 66%;
+
+      --accent-color: hsl(var(--hue), var(--sat), var(--lightness));
+      --accent-light: hsl(calc(var(--hue) + 32), var(--sat), var(--lightness));
+      /* Dynamically shifts to complementary purple/pink like #a855f7 */
+      --accent-glow: hsla(var(--hue), var(--sat), var(--lightness), 0.25);
+      --accent-text-color: #ffffff;
+
+      /* Base Theme Colors (Derived from ui.html background #0b0f17 and glass styling) */
+      --bg-sat: 34%;
+      --site-bg: hsl(var(--hue), var(--bg-sat), 6.5%);
+      /* Resolves to #0b0c16 matching ui.html background tone */
+      --card-bg: rgba(255, 255, 255, 0.03);
+      /* Identical to ui.html card opacity */
+      --card-border: rgba(255, 255, 255, 0.06);
+      /* Identical to ui.html border opacity */
+      --card-bg-solid: #0e1420;
+      --card-border-solid: rgba(255, 255, 255, 0.08);
+
+      /* Static Semantic Colors */
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --code-bg: rgba(0, 0, 0, 0.4);
+      --success: #10b981;
+      --success-glow: rgba(16, 185, 129, 0.15);
+      --warning: #f59e0b;
+      --warning-glow: rgba(245, 158, 11, 0.15);
+      --error: #ef4444;
+      --error-glow: rgba(239, 68, 68, 0.15);
+      --info: #0ea5e9;
+      --info-glow: rgba(14, 165, 233, 0.15);
+
+      --sidebar-width: 260px;
+      --container-width: 1040px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--site-bg);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background-color 0.4s ease;
+    }
+
+    /* Selection & Scrollbars */
+    ::selection {
+      background: var(--accent-glow);
+      color: var(--text-primary);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--site-bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--card-border-solid);
+      border-radius: 4px;
+      border: 2px solid var(--site-bg);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-color);
+    }
+
+    /* Helper Classes */
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family: 'Outfit', sans-serif;
+      color: var(--text-primary);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .accent-gradient-text {
+      background: linear-gradient(135deg, var(--text-primary) 30%, var(--accent-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Layout Wrapper */
+    .layout-wrapper {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Sticky Sidebar Navigation */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--site-bg) 0%, hsla(var(--hue), var(--bg-sat), 3%, 0.95) 100%);
+      border-right: 1px solid var(--card-border);
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .sidebar-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-light) 100%);
+      border-radius: 8px;
+      color: var(--accent-text-color);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      margin-bottom: 28px;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .sidebar-cta:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 6px 18px var(--accent-glow);
+    }
+
+    .sidebar-cta:active {
+      transform: translateY(0.5px);
+    }
+
+    .sidebar-cta .figma-svg {
+      width: 11px;
+      height: 16px;
+      fill: var(--accent-text-color);
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-light) 100%);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--accent-text-color);
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .brand-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #c095e9 30%, var(--accent-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-grow: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .nav-item a {
+      display: flex;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      border-left: 2px solid transparent;
+    }
+
+    .nav-item a:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.02);
+      border-left-color: var(--card-border-solid);
+    }
+
+    .nav-item.active a {
+      color: var(--text-primary);
+      background: var(--accent-glow);
+      border-left-color: var(--accent-color);
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .author-info {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .author-name {
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Main Content Area */
+    .main-content {
+      margin-left: var(--sidebar-width);
+      flex-grow: 1;
+      max-width: calc(100% - var(--sidebar-width));
+      padding: 48px 64px 80px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .content-container {
+      width: 100%;
+      max-width: var(--container-width);
+      display: flex;
+      flex-direction: column;
+      gap: 64px;
+    }
+
+    /* Section Styles */
+    section {
+      padding-top: 24px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 64px;
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .section-title {
+      font-size: 32px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-desc {
+      font-size: 16px;
+      color: var(--text-secondary);
+      max-width: 800px;
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      text-align: left;
+      padding-top: 40px;
+      position: relative;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 1px solid transparent;
+    }
+
+    .badge-primary {
+      background: var(--accent-glow);
+      border-color: hsla(var(--hue), var(--sat), var(--lightness), 0.4);
+      color: var(--accent-light);
+    }
+
+    .badge-success {
+      background: var(--success-glow);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: var(--success);
+    }
+
+    .badge-info {
+      background: var(--info-glow);
+      border-color: rgba(14, 165, 233, 0.3);
+      color: var(--info);
+    }
+
+    .hero-title {
+      font-size: 56px;
+      line-height: 1.1;
+      margin-bottom: 24px;
+      font-weight: 800;
+    }
+
+    .hero-subtitle {
+      font-size: 20px;
+      color: var(--text-secondary);
+      max-width: 780px;
+      margin-bottom: 36px;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-light) 100%);
+      color: var(--accent-text-color);
+      box-shadow: 0 4px 18px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px hsla(var(--hue), var(--sat), var(--lightness), 0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: var(--card-border-solid);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--text-secondary);
+    }
+
+    /* Card Base */
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 28px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-top: 32px;
+    }
+
+    /* Comparison Table */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--card-border-solid);
+      margin-top: 24px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+      background: var(--card-bg-solid);
+    }
+
+    th,
+    td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--card-border-solid);
+    }
+
+    th {
+      background-color: hsla(var(--hue), var(--bg-sat), 7%, 0.6);
+      color: var(--text-primary);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background-color: hsla(var(--hue), var(--bg-sat), 12%, 0.3);
+    }
+
+    /* Code Blocks */
+    pre {
+      background-color: var(--code-bg);
+      padding: 18px;
+      border-radius: 10px;
+      overflow-x: auto;
+      border: 1px solid var(--card-border-solid);
+      margin: 16px 0;
+    }
+
+    code {
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      color: var(--accent-light);
+    }
+
+    /* Steps Layout */
+    .steps-container {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      margin-top: 32px;
+      position: relative;
+    }
+
+    .step-row {
+      display: flex;
+      gap: 24px;
+    }
+
+    .step-num {
+      width: 36px;
+      height: 36px;
+      background: var(--accent-glow);
+      border: 1.5px solid var(--accent-color);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--accent-light);
+      flex-shrink: 0;
+    }
+
+    .step-content {
+      flex-grow: 1;
+      padding-top: 4px;
+    }
+
+    .step-title {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    /* Widgets / Interactive Features */
+    .widget-container {
+      margin-top: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .widget-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--card-border-solid);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .widget-title {
+      font-size: 16px;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--accent-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Heuristics Sandbox Widget */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+
+    @media (max-width: 768px) {
+      .sandbox-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sandbox-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 16px;
+    }
+
+    .form-row .form-field {
+      flex: 1;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-field label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .form-field input,
+    .form-field select {
+      background-color: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--card-border-solid);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    .sandbox-output {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+      padding: 24px;
+      border: 1px solid var(--card-border-solid);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sandbox-output::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-color), var(--accent-light));
+    }
+
+    .output-class {
+      font-size: 24px;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+      color: var(--text-primary);
+    }
+
+    .output-badge {
+      display: inline-flex;
+      align-self: flex-start;
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-high {
+      background: var(--success-glow);
+      color: var(--success);
+      border: 0.5px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-medium {
+      background: var(--warning-glow);
+      color: var(--warning);
+      border: 0.5px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .badge-none {
+      background: var(--card-border);
+      color: var(--text-secondary);
+      border: 0.5px solid var(--card-border-solid);
+    }
+
+    .output-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Accessibility Score Calculator Widget */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+    }
+
+    @media (max-width: 768px) {
+      .calc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .slider-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .slider-title {
+      color: var(--text-secondary);
+    }
+
+    .slider-val {
+      color: var(--accent-light);
+    }
+
+    .slider-field input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--card-border-solid);
+      outline: none;
+    }
+
+    .slider-field input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-color);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--accent-glow);
+      transition: transform 0.1s;
+    }
+
+    .slider-field input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .calc-donut-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+      padding: 24px;
+      border: 1px solid var(--card-border-solid);
+      text-align: center;
+    }
+
+    .donut-container {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      margin-bottom: 16px;
+    }
+
+    .donut-svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+    }
+
+    .donut-bg {
+      fill: none;
+      stroke: var(--card-border-solid);
+      stroke-width: 8;
+    }
+
+    .donut-fill {
+      fill: none;
+      stroke: var(--accent-color);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 283;
+      /* 2 * PI * r (r=45) = 282.7 */
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.3s ease, stroke 0.3s ease;
+    }
+
+    .donut-score {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 28px;
+      font-weight: 800;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .calc-advice-list {
+      margin-top: 16px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .calc-advice-item {
+      display: flex;
+      gap: 8px;
+      font-size: 11px;
+      line-height: 1.4;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 0.5px solid transparent;
+    }
+
+    .advice-pass {
+      background: var(--success-glow);
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.2);
+    }
+
+    .advice-warn {
+      background: var(--warning-glow);
+      color: var(--warning);
+      border-color: rgba(245, 158, 11, 0.2);
+    }
+
+    /* Dynamic Theme Picker */
+    .picker-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 16px 20px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border-solid);
+      margin-top: 16px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .picker-box label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      flex-grow: 1;
+    }
+
+    .picker-inputs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-circle-input {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      background: none;
+    }
+
+    .color-circle-input::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    .color-circle-input::-webkit-color-swatch {
+      border: 2px solid var(--text-primary);
+      border-radius: 50%;
+    }
+
+    .hex-text-input {
+      background-color: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--card-border-solid);
+      border-radius: 6px;
+      padding: 6px 10px;
+      width: 90px;
+      color: var(--text-primary);
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .hex-text-input:focus {
+      border-color: var(--accent-color);
+    }
+
+    /* Code Export Switcher Widget */
+    .tabs-widget {
+      border: 1px solid var(--card-border-solid);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 24px;
+    }
+
+    .tabs-header {
+      display: flex;
+      background: hsla(var(--hue), var(--bg-sat), 7%, 0.8);
+      border-bottom: 1px solid var(--card-border-solid);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 14px 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.01);
+    }
+
+    .tab-btn.active {
+      color: var(--accent-light);
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent-color);
+    }
+
+    .tab-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      padding-right: 16px;
+    }
+
+    .btn-copy-code {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--card-border-solid);
+      color: var(--text-secondary);
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-copy-code:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+    }
+
+    .btn-copy-code.copied {
+      background: var(--success-glow);
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .tab-pane pre {
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.15);
+      max-height: 380px;
+    }
+
+    /* Keynotes Alert box */
+    .note-box {
+      background: rgba(99, 102, 241, 0.03);
+      border-left: 4px solid var(--accent-color);
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 24px 0;
+    }
+
+    .note-box-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--accent-light);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .note-box-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* List styling */
+    .custom-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .custom-list li {
+      display: flex;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .custom-list li::before {
+      content: '✦';
+      color: var(--accent-color);
+      font-weight: bold;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main-content {
+        margin-left: 0;
+        max-width: 100%;
+        padding: 32px 24px 64px 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="layout-wrapper">
+
+    <!-- Sticky Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">S</div>
+        <div class="brand-name">Structura</div>
+      </div>
+
+      <a href="https://www.figma.com/community/plugin/1638830227761815496/structura-automated-design-system-generator"
+        target="_blank" class="sidebar-cta">
+        <svg class="figma-svg" viewBox="0 0 12 18">
+          <path
+            d="M3 0C1.34 0 0 1.34 0 3s1.34 3 3 3h3V0H3zm6 3C9 1.34 7.66 0 6 0s-3 1.34-3 3 1.34 3 3 3h3V3zm-6 3C1.34 6 0 7.34 0 9s1.34 3 3 3h3V6H3zm6 3c0-1.66-1.34-3-3-3s-3 1.34-3 3 1.34 3 3 3h3V9zm-6 3C1.34 12 0 13.34 0 15s1.34 3 3 3s3-1.34 3-3v-3H3z" />
+        </svg>
+        Figma Community
+      </a>
+
+      <nav class="nav-list">
+        <li class="nav-item active" data-sec="hero"><a href="#hero">Overview</a></li>
+        <li class="nav-item" data-sec="workflow"><a href="#workflow">Workflows</a></li>
+        <li class="nav-item" data-sec="heuristics"><a href="#heuristics">Heuristics Engine</a></li>
+        <li class="nav-item" data-sec="naming"><a href="#naming">Naming Conventions</a></li>
+        <li class="nav-item" data-sec="canvas-outputs"><a href="#canvas-outputs">Generated Outputs</a></li>
+        <li class="nav-item" data-sec="accessibility"><a href="#accessibility">Accessibility Audit</a></li>
+        <li class="nav-item" data-sec="native-sync"><a href="#native-sync">Native Variables Sync</a></li>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="author-info">
+          <span>Plugin Version 1.0.0</span>
+          <span>Created by: <span class="author-name">Shachi</span></span>
+          <span>addychannn@gmail.com</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="content-container">
+
+        <!-- SECTION 1: HERO & OVERVIEW -->
+        <section id="hero" class="hero-section">
+          <div class="hero-badges">
+            <span class="badge badge-primary">Figma Plugin</span>
+            <span class="badge badge-success">WCAG 2.1 Audited</span>
+          </div>
+
+          <h1 class="hero-title">
+            Bridge Design and Code<br>
+            <span class="accent-gradient-text">Automatically.</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            Structura is an intelligent design system builder. It acts like a smart cleanup assistant for beginners
+            while performing advanced node traversals, HSL token clustering, heuristic component taxonomy mapping, and
+            automated WCAG 2.1 accessibility audits for senior designers.
+          </p>
+
+          <div class="hero-actions">
+            <a href="https://www.figma.com/community/plugin/1638830227761815496/structura-automated-design-system-generator"
+              target="_blank" class="btn btn-primary" style="padding-left: 20px; padding-right: 20px;">
+              <svg style="width: 11px; height: 16px; fill: currentColor; margin-right: 6px; vertical-align: middle;"
+                viewBox="0 0 12 18">
+                <path
+                  d="M3 0C1.34 0 0 1.34 0 3s1.34 3 3 3h3V0H3zm6 3C9 1.34 7.66 0 6 0s-3 1.34-3 3 1.34 3 3 3h3V3zm-6 3C1.34 6 0 7.34 0 9s1.34 3 3 3h3V6H3zm6 3c0-1.66-1.34-3-3-3s-3 1.34-3 3 1.34 3 3 3h3V9zm-6 3C1.34 12 0 13.34 0 15s1.34 3 3 3s3-1.34 3-3v-3H3z" />
+              </svg>
+              Install on Figma Community
+            </a>
+            <a href="#heuristics" class="btn btn-secondary">Try Sandbox</a>
+          </div>
+
+          <div class="glass-card" style="margin-top: 56px;">
+            <h3>Solving the Pain of Design Drift & Design Debt</h3>
+            <p style="color: var(--text-secondary); margin-top: 10px; font-size: 14px; line-height: 1.6;">
+              <strong>Beginner Friendly:</strong> When designing screens quickly, it's easy to make mistakes—like using
+              five slightly different shades of blue, random text sizes, or uneven spaces. Keeping these organized is a
+              manual chore. Structura fixes this by finding all your styles and aligning them automatically.<br><br>
+              <strong>Designer Jargon & Architecture:</strong> Rapid prototyping inevitably accumulates severe design
+              debt and design drift. Inconsistent typography hierarchies, overlapping spacing grids (off-grid spatial
+              systems), and redundant HEX values fragment the system, increasing cognitive load. Structura recursively
+              traverses the layout tree, clusters raw color vectors into unified design tokens via HSL semantic
+              grouping, and auto-detects structural component boundaries.
+            </p>
+            <ul class="custom-list" style="margin-top: 16px;">
+              <li><strong>Audit Legacy Screens:</strong> Deep-scan canvas nodes in seconds to list style anomalies.</li>
+              <li><strong>Rapid Visual Cataloging:</strong> Automatically build typography scale blocks, color swatches,
+                spacing grids, and responsive viewport guidelines.</li>
+              <li><strong>Ecosystem Handoff ready:</strong> Tailwind configurations, CSS properties, and JSON design
+                tokens matching native Figma Variable IDs.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- SECTION 2: WORKFLOW COMPARISON -->
+        <section id="workflow">
+          <h2 class="section-title">Workflow Transformation</h2>
+          <p class="section-desc">
+            <strong>Beginner Friendly:</strong> Instead of copy-pasting colors, checking text sizes by hand, and
+            aligning shapes one-by-one, Structura automates the tedious parts so you can focus on building beautiful
+            layouts.<br><br>
+            <strong>Designer Jargon & Efficiency:</strong> Manual variable orchestration, typography mapping, and
+            redlining present an administrative bottleneck that slows down handoffs. Structura establishes an automated
+            tokenization pipeline that extracts style values, audits layouts, and syncs design components in a single
+            execution step.
+          </p>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Audit Feature / Stage</th>
+                  <th>Traditional Manual Process (Beginner / Slow)</th>
+                  <th>Automated Structura Process (Jargon / Optimized)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Color & Style Auditing</strong></td>
+                  <td>Days of checking design panels, documenting shades, and writing out color swatches in sheets.</td>
+                  <td><strong>Instant (4-5s):</strong> Traverses layout nodes recursively, clustering fills using
+                    HSL-distance formulas.</td>
+                </tr>
+                <tr>
+                  <td><strong>Figma API Setup</strong></td>
+                  <td>Creating local paint styles, font styles, and variable collections row-by-row in file settings.
+                  </td>
+                  <td><strong>One-Click Sync:</strong> Interacts with the Figma Variables API to programmatically
+                    provision collections.</td>
+                </tr>
+                <tr>
+                  <td><strong>Visual Guide Generation</strong></td>
+                  <td>Aligning swatches, writing style labels, and laying out library templates with Auto Layout.</td>
+                  <td><strong>Automatic Generation:</strong> Renders visual card structures, typography hierarchy
+                    scales, and grids.</td>
+                </tr>
+                <tr>
+                  <td><strong>Code Handoff Delivery</strong></td>
+                  <td>Checking CSS parameters and writing Tailwind theme overrides manually (prone to typos).</td>
+                  <td><strong>Zero Error Compilation:</strong> Exports CSS properties, Tailwind extensions, and JSON
+                    tokens instantly.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- SECTION 3: HEURISTICS ENGINE -->
+        <section id="heuristics">
+          <h2 class="section-title">Heuristics & Component Classifier</h2>
+          <p class="section-desc">
+            <strong>Beginner Friendly:</strong> How does the plugin know what a button, text input, or card is? It
+            checks the sizing (width and height) of your drawings and scans for keyword tags in the layer name to group
+            components automatically.<br><br>
+            <strong>Designer Jargon & Layout Parsing:</strong> Structura processes the vector layer tree using a spatial
+            geometry heuristics engine. It checks bounding box dimensions, width-to-height aspect ratios ($W/H$),
+            relative positioning constraints, layer children nodes count, and matches regular expressions on layer
+            strings to classify structural component taxonomies.
+          </p>
+
+          <div class="glass-card">
+            <h3>Component Detection Specifications & Bounding Geometry</h3>
+
+            <div class="card-grid" style="margin-top: 20px;">
+              <div class="glass-card" style="background: rgba(0,0,0,0.1); padding: 20px;">
+                <h4 style="color: var(--accent-light); font-size: 16px; margin-bottom: 6px;">Buttons & Actions</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.4;">
+                  <strong>Beginner:</strong> Typical button shapes.<br>
+                  <strong>Jargon Geometry:</strong> Width 60px–320px, Height 24px–64px, aspect ratio 1.5–7.0, and
+                  contains &le; 2 text layers.<br>
+                  <strong>Regex:</strong> <code>button</code>, <code>buttons</code>, <code>btn</code>, <code>fab</code>,
+                  <code>floating-action</code>, <code>link</code>.
+                </p>
+              </div>
+              <div class="glass-card" style="background: rgba(0,0,0,0.1); padding: 20px;">
+                <h4 style="color: var(--accent-light); font-size: 16px; margin-bottom: 6px;">Inputs & Forms</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.4;">
+                  <strong>Beginner:</strong> Text fields, checkboxes, and toggles.<br>
+                  <strong>Jargon Geometry:</strong> Inputs: 120-500px &times; 32-60px. Textareas: 120-500px &times;
+                  60-200px. Checkbox/Radio: 14-28px square. Switches: 32-60px &times; 16-36px. Must have border or
+                  background fills.<br>
+                  <strong>Regex:</strong> <code>input</code>, <code>textarea</code>, <code>dropdown</code>,
+                  <code>checkbox</code>, <code>switch</code>, <code>select</code>.
+                </p>
+              </div>
+              <div class="glass-card" style="background: rgba(0,0,0,0.1); padding: 20px;">
+                <h4 style="color: var(--accent-light); font-size: 16px; margin-bottom: 6px;">Cards & Display</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.4;">
+                  <strong>Beginner:</strong> Cards with images and text.<br>
+                  <strong>Jargon Geometry:</strong> Container width 180-500px, height 120-600px containing &ge; 2 text
+                  nodes and &ge; 1 visual node (image/vector). Also detects vertical layout lists with consistent child
+                  node sizes.<br>
+                  <strong>Regex:</strong> <code>card</code>, <code>table</code>, <code>list</code>, <code>grid</code>,
+                  <code>badge</code>, <code>chip</code>.
+                </p>
+              </div>
+              <div class="glass-card" style="background: rgba(0,0,0,0.1); padding: 20px;">
+                <h4 style="color: var(--accent-light); font-size: 16px; margin-bottom: 6px;">Steppers & Progress</h4>
+                <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.4;">
+                  <strong>Beginner:</strong> Step indicators and multi-stage wizards.<br>
+                  <strong>Jargon Geometry:</strong> Triggers on matches to step name patterns. Validated against linear
+                  and circular progression tracks.<br>
+                  <strong>Regex:</strong> <code>stepper</code>, <code>steppers</code>, <code>step-indicator</code>,
+                  <code>step-progress</code>, <code>step-tracker</code>.
+                </p>
+              </div>
+            </div>
+
+            <!-- Interactive Heuristics Sandbox Widget -->
+            <div class="widget-container" style="margin-top: 48px;">
+              <div class="widget-header">
+                <span class="widget-title">✦ Interactive Heuristics Classifier Sandbox</span>
+                <span style="font-size: 11px; color: var(--text-muted);">Algorithm Sandbox Sim v1.0</span>
+              </div>
+              <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+                Input a custom layer name and size dimensions to simulate how Structura's core AST parser engine
+                categorizes the layer.
+              </p>
+
+              <div class="sandbox-grid">
+                <div class="sandbox-form">
+                  <div class="form-field">
+                    <label for="sb-name">Layer Name</label>
+                    <input type="text" id="sb-name" placeholder="e.g. primary-btn-active">
+                  </div>
+                  <div class="form-row">
+                    <div class="form-field">
+                      <label for="sb-width">Width (px)</label>
+                      <input type="number" id="sb-width" value="180">
+                    </div>
+                    <div class="form-field">
+                      <label for="sb-height">Height (px)</label>
+                      <input type="number" id="sb-height" value="48">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sandbox-output">
+                  <div
+                    style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 0.05em;">
+                    Classification Results</div>
+                  <div id="out-class" class="output-class">Buttons & Actions</div>
+                  <div id="out-badge" class="output-badge badge-high">High Confidence</div>
+                  <div id="out-reason" class="output-desc">
+                    Geometric aspect ratio matches typical CTA button limits and has matching keyword name.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- SECTION 4: NAMING CONVENTIONS -->
+        <section id="naming">
+          <h2 class="section-title">Proper Naming & Best Practices</h2>
+          <p class="section-desc">
+            <strong>Beginner Friendly:</strong> How you name your design layers and folders matters! Sizing geometry is
+            just a guess, but if you label your layers with clear words (like putting 'btn' in button layers or 'input'
+            in text boxes), the plugin will sort them 100% correctly.<br><br>
+            <strong>Designer Jargon & System Taxonomy:</strong> Creating a unified taxonomy across canvas layers
+            guarantees deterministic token extraction. When layer labels contain semantic string patterns, the plugin
+            overrides bounding-box geometry heuristics, mapping the components directly to their respective functional
+            namespaces in the compiled schema.
+          </p>
+
+          <div class="glass-card">
+            <h3>Categorization Keywords & Pattern Matching</h3>
+            <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 24px;">
+              Structura parses the names of component sets, vector layers, and instances recursively. Naming layers with
+              these regular expression keywords overrides bounding constraints:
+            </p>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Target Category</th>
+                    <th>Required Layer Naming Pattern (Regex Match)</th>
+                    <th>Figma Canvas Output Frame</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Buttons & Links</strong></td>
+                    <td><code>button</code>, <code>buttons</code>, <code>btn</code>, <code>btn-</code>,
+                      <code>fab</code>, <code>link</code></td>
+                    <td>Component Library &rarr; Buttons & Actions</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Form Fields & Controls</strong></td>
+                    <td><code>input</code>, <code>select</code>, <code>dropdown</code>, <code>checkbox</code>,
+                      <code>radio</code>, <code>switch</code>, <code>toggle</code></td>
+                    <td>Component Library &rarr; Inputs & Forms</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cards & Lists</strong></td>
+                    <td><code>card</code>, <code>table</code>, <code>grid</code>, <code>list</code>, <code>badge</code>,
+                      <code>chip</code>, <code>tag</code>, <code>tooltip</code></td>
+                    <td>Component Library &rarr; Data Display & Cards</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Navigation Headers</strong></td>
+                    <td><code>navbar</code>, <code>nav</code>, <code>sidebar</code>, <code>drawer</code>,
+                      <code>menu</code>, <code>breadcrumb</code>, <code>tab</code></td>
+                    <td>Component Library &rarr; Navigation & Shell</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Feedback Panels</strong></td>
+                    <td><code>alert</code>, <code>banner</code>, <code>toast</code>, <code>notification</code>,
+                      <code>modal</code>, <code>dialog</code>, <code>popup</code></td>
+                    <td>Component Library &rarr; Feedback & Overlays</td>
+                  </tr>
+                  <tr>
+                    <td><strong>AI Chat & Message</strong></td>
+                    <td><code>chat</code>, <code>bubble</code>, <code>prompt</code>, <code>message</code>,
+                      <code>bot</code></td>
+                    <td>Component Library &rarr; AI & Messaging</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Steppers & Progress</strong></td>
+                    <td><code>stepper</code>, <code>steppers</code>, <code>step-indicator</code>,
+                      <code>step-progress</code>, <code>step-tracker</code></td>
+                    <td>Component Library &rarr; Steppers</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Branding Logos</strong></td>
+                    <td>Contains: <code>logo</code>, <code>brandmark</code>, <code>logomark</code>,
+                      <code>logotype</code>, <code>branding</code></td>
+                    <td>Logos & Branding</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Icons Library</strong></td>
+                    <td>Contains: <code>icon</code>, <code>ic_</code>, <code>svg</code> (Dimensions must be: 12px to
+                      48px square)</td>
+                    <td>Assets Library &rarr; Icons</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="note-box">
+              <div class="note-box-title">Pro-Tip for Design-Token Variants</div>
+              <div class="note-box-text">
+                When Structura packages matching components into variants, it sanitizes special character strings
+                (stripping equals sign operators and commas) and converts component set names into standard path-based
+                token hierarchies (e.g. transforming <code>Button Primary, Status=Hover</code> to
+                <code>Button/Primary/Hover</code>).
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: CANVAS OUTPUTS -->
+        <section id="canvas-outputs">
+          <h2 class="section-title">Generated Board Layouts</h2>
+          <p class="section-desc">
+            <strong>Beginner Friendly:</strong> When the plugin finishes scanning, it draws a beautiful, organized
+            catalog page directly inside your Figma file. This catalog has 11 separate sections listing colors, text
+            sizes, button shapes, and layouts. Under each component type, it adds a summary card showing its exact
+            colors, text sizes, and shapes.<br><br>
+            <strong>Designer Jargon & Catalog Generation:</strong> Once compilation terminates, Structura instantiates a
+            structured Auto Layout catalog page. It organizes atomic visual properties into 11 functional modules
+            containing structural layout specs, typography scale tokens, responsive viewport grids, asset sheets, drop
+            shadows, and layout spacing redlines. Additionally, the component categories are appended with a **Design
+            System Tokens Card** listing color swatches, typography family/size specs, and geometry corner radius
+            metrics extracted directly from representative elements.
+          </p>
+
+          <div class="glass-card">
+            <h3>Visual Boards Breakdown</h3>
+            <ul class="custom-list" style="margin-top: 16px;">
+              <li><strong>Header Banner:</strong> Records automatic timestamp details, scan scopes, and metadata tags.
+              </li>
+              <li><strong>Logos & Branding:</strong> Displays isolated brand components and vectors for easy visual
+                reference.</li>
+              <li><strong>Design Compliance Audit:</strong> Lighthouse-style scorecards demonstrating the quality score
+                and WCAG metrics.</li>
+              <li><strong>Branding Colors:</strong> Extracts the top 3 high-saturation colors to showcase as Primary,
+                Secondary, and Accent blocks.</li>
+              <li><strong>Color Palette:</strong> Lists the top 15 canvas colors, listing hex/rgb codes, usage counters,
+                and suggested variables.</li>
+              <li><strong>Typography Scale:</strong> Groups text layers by font family, rendering a scale with size
+                stats and usage frequency.</li>
+              <li><strong>Responsive Grid Guidelines:</strong> Responsive mock layouts demonstrating 1440px desktop
+                (12-col), 768px tablet (8-col), and 375px mobile (4-col) gutters.</li>
+              <li><strong>Component Library:</strong> Groups categorized UI nodes, packages them into Figma Component
+                Sets, creates interactive instances, and appends a **Design System Tokens Card** detailing extracted
+                typography parameters, color swatches, and corner radius geometry.</li>
+              <li><strong>Assets Library:</strong> Catalog of images and media thumbnails, and an icon grid containing
+                vector shapes.</li>
+              <li><strong>Elevation & Shadows:</strong> Displays drop/inner shadow effects, listing radius offsets, blur
+                values, and frequencies.</li>
+              <li><strong>Spacing & Gaps:</strong> Renders scaled visual bars representing padding gaps and margins
+                converted to rem sizes.</li>
+            </ul>
+
+            <!-- Color Theme Customizer Widget -->
+            <div class="widget-container"
+              style="margin-top: 40px; border-top: 1px solid var(--card-border-solid); padding-top: 32px;">
+              <div class="widget-header">
+                <span class="widget-title">✦ Dynamic Theme Engine Simulator</span>
+                <span style="font-size: 11px; color: var(--text-muted);">Real-Time CSS Color Injection</span>
+              </div>
+              <p style="font-size: 13px; color: var(--text-secondary);">
+                <strong>Beginner:</strong> Pick a main color below to see how this documentation updates its highlight
+                colors, just like how the plugin colors the Figma boards to match your brand color!<br><br>
+                <strong>Jargon:</strong> Structura derives canvas backgrounds, panel strokes, and primary highlights
+                dynamically from the primary brand HSL color coordinates. Set a color value below to simulate dynamic
+                token mapping:
+              </p>
+
+              <div class="picker-box">
+                <label for="theme-color">Choose Primary Brand Color:</label>
+                <div class="picker-inputs">
+                  <input type="color" id="theme-color" class="color-circle-input" value="#6366f1">
+                  <input type="text" id="theme-color-hex" class="hex-text-input" value="#6366F1">
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- SECTION 6: ACCESSIBILITY AUDIT -->
+        <section id="accessibility">
+          <h2 class="section-title">Design Compliance & WCAG 2.1 Audit</h2>
+          <p class="section-desc">
+            <strong>Beginner Friendly:</strong> This section checks if your screens are easy for everyone to see and
+            touch. It looks for text that is too hard to read against its background, buttons that are too tiny for
+            fingers to press, and text sizes that are too small to read comfortably.<br><br>
+            <strong>Designer Jargon & WCAG Audit:</strong> Structura evaluates layout frames for digital accessibility,
+            checking them against WCAG 2.1 Success Criteria. It programmatically audits relative luminance contrast
+            ratios for typographic elements (Success Criterion 1.4.3) and verifies interactive component bounds for
+            touch target compliance (Success Criterion 2.5.5).
+          </p>
+
+          <div class="glass-card">
+            <h3>Audit Rules & Metrics Scanned</h3>
+            <div class="card-grid" style="margin: 20px 0 32px 0;">
+              <div class="glass-card" style="background: rgba(0,0,0,0.1); padding: 20px;">
+                <h4 style="color: var(--accent-light); font-size: 15px; margin-bottom: 4px;">1.4.3 Color Contrast</h4>
+                <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.4;">
+                  <strong>Beginner:</strong> Makes sure text stands out from the background.<br>
+                  <strong>Jargon:</strong> Calculates relative luminance ($L_1/L_2$) between text foreground and direct
+                  container fill nodes, ensuring a minimum 4.5:1 ratio for normal copy.
+                </p>
+              </div>
+              <div class="glass-card" style="background: rgba(0,0,0,0.1); padding: 20px;">
+                <h4 style="color: var(--accent-light); font-size: 15px; margin-bottom: 4px;">2.5.5 Touch Target Size
+                </h4>
+                <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.4;">
+                  <strong>Beginner:</strong> Makes sure buttons are easy to tap on mobile screens.<br>
+                  <strong>Jargon:</strong> Inspects click-target dimensions, alerting designers if interactive bounding
+                  boxes fall below 24px (AA) or 44px (AAA) limits.
+                </p>
+              </div>
+              <div class="glass-card" style="background: rgba(0,0,0,0.1); padding: 20px;">
+                <h4 style="color: var(--accent-light); font-size: 15px; margin-bottom: 4px;">Minimum Text Legibility
+                </h4>
+                <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.4;">
+                  <strong>Beginner:</strong> Recommends readable text sizes (12px minimum).<br>
+                  <strong>Jargon:</strong> Iterates text nodes, recommending a minimum sizing baseline of 12px for body
+                  copy (AA) and 16px to comply with AAA standards.
+                </p>
+              </div>
+            </div>
+
+            <!-- Accessibility Score Calculator Widget -->
+            <div class="widget-container" style="border-top: 1px solid var(--card-border-solid); padding-top: 32px;">
+              <div class="widget-header">
+                <span class="widget-title">✦ Interactive QA Compliance Calculator</span>
+                <span style="font-size: 11px; color: var(--text-muted);">Health Audit Sim v1.0</span>
+              </div>
+              <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">
+                Adjust the sliders representing component structures to see how Structura calculates design quality
+                scores and recommendations dynamically:
+              </p>
+
+              <div class="calc-grid">
+                <div class="slider-group">
+                  <div class="slider-field">
+                    <div class="slider-header">
+                      <span class="slider-title">Auto Layout Adoption Rate</span>
+                      <span id="al-val-display" class="slider-val">75%</span>
+                    </div>
+                    <input type="range" id="slider-al" min="0" max="100" value="75">
+                  </div>
+                  <div class="slider-field">
+                    <div class="slider-header">
+                      <span class="slider-title">Spacing Grid Consistency (4px/8px alignment)</span>
+                      <span id="sc-val-display" class="slider-val">60%</span>
+                    </div>
+                    <input type="range" id="slider-sc" min="0" max="100" value="60">
+                  </div>
+                </div>
+
+                <div class="calc-donut-card">
+                  <div class="donut-container">
+                    <svg class="donut-svg">
+                      <circle class="donut-bg" cx="60" cy="60" r="45"></circle>
+                      <circle id="donut-fill-path" class="donut-fill" cx="60" cy="60" r="45"></circle>
+                    </svg>
+                    <div id="donut-val" class="donut-score">69%</div>
+                  </div>
+                  <div
+                    style="font-size: 11px; font-weight: 700; color: var(--text-primary); text-transform: uppercase;">
+                    Compliance Score</div>
+
+                  <div id="calc-advice" class="calc-advice-list">
+                    <!-- Advice populated dynamically -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- SECTION 7: FIGMA NATIVE SYNC -->
+        <section id="native-sync">
+          <h2 class="section-title">Native Variable Collections & Sync</h2>
+          <p class="section-desc">
+            <strong>Beginner Friendly:</strong> Save your design styles (colors and text) directly into Figma's backend
+            file settings. You don't have to create color circles or typing boxes one-by-one; the plugin registers them
+            automatically so you can reuse them anywhere in your project.<br><br>
+            <strong>Designer Jargon & Styles Sync:</strong> Structura interfaces with the Figma Variables and Paint
+            Styles API to register tokens programmatically. It automatically creates local Variable Collections, sets up
+            custom variable modes, and registers typography paint nodes without document locking.
+          </p>
+
+          <div class="glass-card">
+            <h3>Registered Token Collections</h3>
+            <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 20px;">
+              Clicking <strong>Register Figma Styles</strong> in the plugin UI invokes:
+            </p>
+
+            <div class="steps-container">
+              <div class="step-row">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                  <h4 class="step-title">Variables Collection Registry</h4>
+                  <p style="font-size: 13px; color: var(--text-secondary);">
+                    Creates or updates local Variable Collections. Maps spacing to <code>FLOAT</code> tokens (e.g.
+                    <code>Spacing/space-8</code>) and solid colors to <code>COLOR</code> variables (e.g.
+                    <code>Colors/brand-primary</code>) for programmatic reuse.
+                  </p>
+                </div>
+              </div>
+
+              <div class="step-row">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                  <h4 class="step-title">Paint Styles Registry</h4>
+                  <p style="font-size: 13px; color: var(--text-secondary);">
+                    Provision document-level Paint Styles (e.g., <code>Colors/neutral-100 / bg-subtle</code>) directly
+                    linked to color swatches, preserving local asset styling libraries.
+                  </p>
+                </div>
+              </div>
+
+              <div class="step-row">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                  <h4 class="step-title">Typography Styles Sync</h4>
+                  <p style="font-size: 13px; color: var(--text-secondary);">
+                    Asynchronously preloads document fonts, establishing local Typography Text Styles mapping font
+                    families, weights, and sizes (e.g. <code>Typography/Inter/Bold-14px</code>).
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    // --- STICKY SIDEBAR NAVIGATION SCROLL MONITOR ---
+    const sections = document.querySelectorAll('section');
+    const navItems = document.querySelectorAll('.nav-item');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(sec => {
+        const top = sec.offsetTop;
+        const height = sec.clientHeight;
+        if (pageYOffset >= top - 200) {
+          current = sec.getAttribute('id');
+        }
+      });
+
+      navItems.forEach(item => {
+        item.classList.remove('active');
+        if (item.getAttribute('data-sec') === current) {
+          item.classList.add('active');
+        }
+      });
+    });
+
+    // --- INTERACTIVE HEURISTICS CLASSIFIER LOGIC ---
+    const sbName = document.getElementById('sb-name');
+    const sbWidth = document.getElementById('sb-width');
+    const sbHeight = document.getElementById('sb-height');
+
+    const outClass = document.getElementById('out-class');
+    const outBadge = document.getElementById('out-badge');
+    const outReason = document.getElementById('out-reason');
+
+    function runClassifier() {
+      const name = sbName.value.trim().toLowerCase();
+      const w = parseInt(sbWidth.value) || 0;
+      const h = parseInt(sbHeight.value) || 0;
+
+      // Regex matches modeled directly from Figma plugin tree traverser logic
+      const isButtonName = /(?:^|[-_\s/])(button|buttons|btn|fab|floating-action|link)(?:[-_\s/]|$)/i.test(name);
+      const isInputName = /(?:^|[-_\s/])(input|inputs|textarea|text-area|select|dropdown|combobox|checkbox|radio|switch|toggle|slider|picker|upload|otp|rating)(?:[-_\s/]|$)/i.test(name);
+      const isCardName = /(?:^|[-_\s/])(card|cards|table|grid|list|tree|badge|chip|tag|avatar|tooltip|popover|accordion|timeline|calendar|carousel|progress|skeleton|divider|chart|graph)(?:[-_\s/]|$)/i.test(name);
+      const isNavName = /(?:^|[-_\s/])(navbar|nav|sidebar|drawer|menu|breadcrumb|tab|pagination|bottom-nav)(?:[-_\s/]|$)/i.test(name);
+      const isFeedbackName = /(?:^|[-_\s/])(alert|banner|toast|snackbar|notification|modal|dialog|popup|spinner|loader)(?:[-_\s/]|$)/i.test(name);
+      const isAIName = /(?:^|[-_\s/])(chat|bubble|prompt|message|bot)(?:[-_\s/]|$)/i.test(name);
+      const isLayoutName = /(?:^|[-_\s/])(container|section|row|column|stack|spacer|header|footer|hero)(?:[-_\s/]|$)/i.test(name);
+      const isStepperName = /(?:^|[-_\s/])(stepper|steppers|step-indicator|step-progress|step-tracker)(?:[-_\s/]|$)/i.test(name);
+
+      let finalClass = "Unclassified Shape";
+      let confidence = "none";
+      let reason = "Does not trigger standard component keywords or geometric limits. It remains an unclassified vector layer.";
+
+      if (isButtonName) {
+        finalClass = "Buttons & Actions";
+        confidence = "high";
+        reason = `Name matches CTA button pattern regex (e.g. 'btn' or 'button'). Override geometry logic.`;
+      } else if (w >= 60 && w <= 320 && h >= 24 && h <= 64) {
+        const aspect = w / h;
+        if (aspect >= 1.5 && aspect <= 7.0) {
+          finalClass = "Buttons & Actions";
+          confidence = "medium";
+          reason = `Dimensions fit standard button dimensions (W:${w}px, H:${h}px) with aspect ratio (${aspect.toFixed(1)}).`;
+        }
+      }
+
+      if (finalClass === "Unclassified Shape") {
+        if (isInputName) {
+          finalClass = "Inputs & Forms";
+          confidence = "high";
+          reason = `Name matched form fields rules. Override geometry checks.`;
+        } else {
+          const isRegularInputGeom = w >= 120 && w <= 500 && h >= 32 && h <= 60 && (w / h >= 3.0 && w / h <= 10.0);
+          const isTextareaGeom = w >= 120 && w <= 500 && h >= 60 && h <= 200 && (w / h >= 1.0 && w / h <= 4.0);
+          const isCheckboxRadioGeom = w >= 14 && w <= 28 && h >= 14 && h <= 28 && (w / h >= 0.8 && w / h <= 1.2);
+          const isSwitchGeom = w >= 32 && w <= 60 && h >= 16 && h <= 36 && (w / h >= 1.5 && w / h <= 2.5);
+
+          if (isRegularInputGeom) {
+            finalClass = "Inputs & Forms (Field)";
+            confidence = "medium";
+            reason = `Sized ${w}x${h}px with aspect ratio fitting text input fields or select dropdowns.`;
+          } else if (isTextareaGeom) {
+            finalClass = "Inputs & Forms (Textarea)";
+            confidence = "medium";
+            reason = `Dimensions (${w}x${h}px) indicate a multi-line feedback/comment textarea box.`;
+          } else if (isCheckboxRadioGeom) {
+            finalClass = "Inputs & Forms (Checkbox/Radio)";
+            confidence = "medium";
+            reason = `Small square dimension layout (${w}x${h}px) typical of checkboxes/radio controls.`;
+          } else if (isSwitchGeom) {
+            finalClass = "Inputs & Forms (Switch Toggle)";
+            confidence = "medium";
+            reason = `Ratio fits switch selector controls (W:${w}px, H:${h}px).`;
+          }
+        }
+      }
+
+      if (finalClass === "Unclassified Shape") {
+        if (isNavName) {
+          finalClass = "Navigation & Shell";
+          confidence = "high";
+          reason = `Name indicates navigational wrapper (e.g. 'navbar', 'nav', 'sidebar').`;
+        } else if ((w >= 300 && h >= 36 && h <= 80) || (w >= 60 && w <= 300 && h >= 300)) {
+          finalClass = "Navigation & Shell";
+          confidence = "medium";
+          reason = `Dimensions represent a typical horizontal navbar banner or vertical sidebar layout.`;
+        }
+      }
+
+      if (finalClass === "Unclassified Shape") {
+        if (isFeedbackName) {
+          finalClass = "Feedback & Overlays";
+          confidence = "high";
+          reason = `Matched overlay feedback names (modal, dialog, alert, toast).`;
+        } else if ((w >= 280 && w <= 640 && h >= 140 && h <= 480) || (w >= 300 && h >= 40 && h <= 120)) {
+          finalClass = "Feedback & Overlays";
+          confidence = "medium";
+          reason = `Sizes reflect modal panels or notification popups.`;
+        }
+      }
+
+      if (finalClass === "Unclassified Shape") {
+        if (isAIName) {
+          finalClass = "AI & Messaging";
+          confidence = "high";
+          reason = `Name matches chat message properties.`;
+        } else if (w >= 80 && w <= 400 && h >= 32 && h <= 200) {
+          finalClass = "AI & Messaging";
+          confidence = "medium";
+          reason = `Shape size represents standard messaging conversation blocks.`;
+        }
+      }
+
+      if (finalClass === "Unclassified Shape") {
+        if (isLayoutName) {
+          finalClass = "Layout & Page Structure";
+          confidence = "high";
+          reason = `Matched structural layout labels (container, section, stack).`;
+        } else if ((w >= 300 && h <= 8) || (h >= 300 && w <= 8)) {
+          finalClass = "Layout & Page Structure (Divider)";
+          confidence = "medium";
+          reason = `Horizontal or vertical thin line indicating divider elements.`;
+        }
+      }
+
+      if (finalClass === "Unclassified Shape") {
+        if (isCardName) {
+          finalClass = "Data Display & Cards";
+          confidence = "high";
+          reason = `Name matched display cards or list containers.`;
+        } else if (w >= 180 && w <= 500 && h >= 120 && h <= 600) {
+          finalClass = "Data Display & Cards";
+          confidence = "medium";
+          reason = `Aspect ratio and volume metrics typical of information panels or product cards.`;
+        }
+      }
+
+      if (finalClass === "Unclassified Shape") {
+        if (isStepperName) {
+          finalClass = "Steppers";
+          confidence = "high";
+          reason = `Name matched progression tracker or step indicator keyword.`;
+        }
+      }
+
+      // Update UI
+      outClass.textContent = finalClass;
+      outReason.textContent = reason;
+
+      outBadge.className = "output-badge";
+      if (confidence === "high") {
+        outBadge.textContent = "High Confidence";
+        outBadge.classList.add('badge-high');
+      } else if (confidence === "medium") {
+        outBadge.textContent = "Medium Confidence";
+        outBadge.classList.add('badge-medium');
+      } else {
+        outBadge.textContent = "Unclassified";
+        outBadge.classList.add('badge-none');
+      }
+    }
+
+    [sbName, sbWidth, sbHeight].forEach(el => {
+      el.addEventListener('input', runClassifier);
+    });
+    runClassifier();
+
+    // --- ACCESSIBILITY HEALTH COMPLIANCE CALCULATOR LOGIC ---
+    const sliderAl = document.getElementById('slider-al');
+    const sliderSc = document.getElementById('slider-sc');
+    const alDisplay = document.getElementById('al-val-display');
+    const scDisplay = document.getElementById('sc-val-display');
+    const donutFill = document.getElementById('donut-fill-path');
+    const donutVal = document.getElementById('donut-val');
+    const calcAdvice = document.getElementById('calc-advice');
+
+    function updateAuditScores() {
+      const al = parseInt(sliderAl.value);
+      const sc = parseInt(sliderSc.value);
+
+      alDisplay.textContent = `${al}%`;
+      scDisplay.textContent = `${sc}%`;
+
+      // Main Quality score formula (Figma Plugin Core Logic)
+      const score = Math.round((al * 0.6) + (sc * 0.4));
+      donutVal.textContent = `${score}%`;
+
+      // Update SVG Donut circle length
+      // Radius of path is 45. Length = 2 * PI * 45 = 282.7
+      const maxOffset = 283;
+      const offset = maxOffset - (score / 100) * maxOffset;
+      donutFill.style.strokeDashoffset = offset;
+
+      // Color coding score
+      let color = 'var(--success)';
+      if (score < 70) {
+        color = 'var(--error)';
+      } else if (score < 90) {
+        color = 'var(--warning)';
+      }
+      donutFill.style.stroke = color;
+      donutVal.style.color = color;
+
+      // Advice generation
+      calcAdvice.innerHTML = '';
+
+      if (al < 100) {
+        const item = document.createElement('div');
+        item.className = 'calc-advice-item advice-warn';
+        item.innerHTML = `<strong>⚠ Auto Layout Audit:</strong> ${100 - al}% of elements use absolute positions. Responsive scaling disabled. Recommendation: Wrap in Auto Layout Frames.`;
+        calcAdvice.appendChild(item);
+      } else {
+        const item = document.createElement('div');
+        item.className = 'calc-advice-item advice-pass';
+        item.innerHTML = `<strong>✓ Auto Layout:</strong> 100% responsive frame compliance achieved.`;
+        calcAdvice.appendChild(item);
+      }
+
+      if (sc < 80) {
+        const item = document.createElement('div');
+        item.className = 'calc-advice-item advice-warn';
+        item.innerHTML = `<strong>⚠ Spacing Grid:</strong> Consistency is ${sc}%. Off-grid values detected. Recommendation: Map gaps/paddings to a 4px/8px scale.`;
+        calcAdvice.appendChild(item);
+      } else {
+        const item = document.createElement('div');
+        item.className = 'calc-advice-item advice-pass';
+        item.innerHTML = `<strong>✓ Spacing Grid:</strong> Margins and gaps are aligned to standard spacing scales.`;
+        calcAdvice.appendChild(item);
+      }
+    }
+
+    [sliderAl, sliderSc].forEach(slider => {
+      slider.addEventListener('input', updateAuditScores);
+    });
+    updateAuditScores();
+
+    // --- DYNAMIC THEME ENGINE PICKER LOGIC ---
+    const themeColor = document.getElementById('theme-color');
+    const themeColorHex = document.getElementById('theme-color-hex');
+
+    // Convert hex string to RGB (0-1)
+    function hexToRgb(hex) {
+      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return result ? {
+        r: parseInt(result[1], 16) / 255,
+        g: parseInt(result[2], 16) / 255,
+        b: parseInt(result[3], 16) / 255
+      } : { r: 0.38, g: 0.4, b: 0.94 };
+    }
+
+    // Convert RGB (0-1) to HSL
+    function rgbToHsl(r, g, b) {
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      let h = 0, s = 0;
+      const l = (max + min) / 2;
+
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+          case g: h = (b - r) / d + 2; break;
+          case b: h = (r - g) / d + 4; break;
+        }
+        h /= 6;
+      }
+      return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+    }
+
+    function applyDynamicTheme(hexVal) {
+      if (!/^#[0-9A-F]{6}$/i.test(hexVal)) return;
+
+      const rgb = hexToRgb(hexVal);
+      const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+
+      // Re-inject properties in :root
+      document.documentElement.style.setProperty('--hue', hsl.h);
+      document.documentElement.style.setProperty('--sat', hsl.s + '%');
+
+      // Clamp lightness to ensure readability on dark background (40% - 90%)
+      const adjustedL = Math.max(40, Math.min(90, hsl.l));
+      document.documentElement.style.setProperty('--lightness', adjustedL + '%');
+
+      // Set text color on top of accent color dynamically for readability
+      if (adjustedL > 65) {
+        document.documentElement.style.setProperty('--accent-text-color', '#0f172a');
+      } else {
+        document.documentElement.style.setProperty('--accent-text-color', '#ffffff');
+      }
+    }
+
+    themeColor.addEventListener('input', (e) => {
+      const hex = e.target.value.toUpperCase();
+      themeColorHex.value = hex;
+      applyDynamicTheme(hex);
+    });
+
+    themeColorHex.addEventListener('input', (e) => {
+      let hex = e.target.value.toUpperCase();
+      if (hex.charAt(0) !== '#') hex = '#' + hex;
+      if (hex.length === 7) {
+        themeColor.value = hex;
+        applyDynamicTheme(hex);
+      }
+    });
+
+
+
+  </script>
+</body>
+
+</html>
